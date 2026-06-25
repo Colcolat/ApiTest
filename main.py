@@ -19,19 +19,23 @@ pokedex = {
     9: {"nombre": "Blastoise", "tipo": ["Agua"], "nivel": 5, "habilidad": "Piel azul", "movimientos": ["Placaje", "Gruñido", "Arañazo", "Látigo"], "ataque": 10, "defensa": 5}
 }
 
-ARCHIVO_DB = "Pokedex_DB"
+ARCHIVO_DB = "Pokedex_DB.json"
 
 #FUNCION 1: Leer el archivo JSON del disco duro y cargarlo a la RAM
 def cargar_pokedex() -> dict: #Obligo a mi función a devolver SIEMPRE un dict
     """Devuelve un diccionario de Python """
     # Si el archivo no existe, te devuelve un diccionario vacio
-    if os.path.exists(ARCHIVO_DB):
+    if not os.path.exists(ARCHIVO_DB):
         return {}
 
     #Guardian y Portal para acceder al archivo plano del disco dro
     with open(ARCHIVO_DB, "r", encoding="utf-8") as f:
+        contenido = f.read()
+        # Si el archivo está vacío, devolver diccionario vacío
+        if not contenido.strip():
+            return {}
         #Cargar el archivo PLANO  a la RAM como un archivo vivo
-        datos_texto = json.load(f)
+        datos_texto = json.loads(contenido)
         #Conversion de seguridad: JSON conierte los ID a str ("1", "2", ...)
         #Regresar los ID a int para mantener la compartibilidad con la API
         return {int(k): v for k, v in datos_texto.items()}
@@ -41,7 +45,7 @@ def guardar_pokedex(pokedex_actualizada: dict):
     #Guardar y Portal para acceder al archivo plano del disco duro
     with open(ARCHIVO_DB, "w", encoding="utf-8") as f:
         #ensure_ascii e indent hacen que el JSON sea legible para humanos
-        json.dumps(pokedex_actualizada, f, ensure_ascii=False, indent=4)
+        json.dump(pokedex_actualizada, f, ensure_ascii=False, indent=4)
 
 
 
@@ -92,7 +96,7 @@ def obtener_todos_los_pokemon(tipo: str = None, habilidad: str = None, limit: in
         if habilidad:
             mensaje_error += f" con la habilidad '{habilidad}'"
         raise HTTPException(
-            status_code=404,
+            status_code=status.HTTP_404_NOT_FOUND,
             detail=f"{mensaje_error} en la PokéDex..."
         )
 
@@ -126,7 +130,7 @@ def añadir_nuevo_pokemon(nuevo_pokemon: Pokemon):
         raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=f"Ya existe un pokemon registrado con el ID#: {nuevo_id}, con nombre de {pokedex_local[nuevo_id]['nombre']}")
 
     # Añadir el pokemon al diccionario
-    pokedex_local[nuevo_id] = nuevo_pokemon.model_dump()
+    pokedex_local[nuevo_id] = nuevo_pokemon.model_dump(exclude={"id"})
 
     #Guardamos los cambios en el disco duro (persistencia segura)
     guardar_pokedex(pokedex_local)

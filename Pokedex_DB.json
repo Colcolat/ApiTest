@@ -1,0 +1,15 @@
+{
+    "0": {
+        "nombre": "MISIGNO",
+        "tipo": [
+            "string"
+        ],
+        "nivel": 0,
+        "habilidad": "???",
+        "movimientos": [
+            "???"
+        ],
+        "ataque": 0,
+        "defensa": 0
+    }
+}
