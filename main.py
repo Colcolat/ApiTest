@@ -36,6 +36,15 @@ def cargar_pokedex() -> dict: #Obligo a mi función a devolver SIEMPRE un dict
         #Regresar los ID a int para mantener la compartibilidad con la API
         return {int(k): v for k, v in datos_texto.items()}
 
+# FUNCION 2: Tomar los cambios de la RAM y guardarlos en el JSON del disco duro
+def guardar_pokedex(pokedex_actualizada: dict):
+    #Guardar y Portal para acceder al archivo plano del disco duro
+    with open(ARCHIVO_DB, "w", encoding="utf-8") as f:
+        #ensure_ascii e indent hacen que el JSON sea legible para humanos
+        json.dumps(pokedex_actualizada, f, ensure_ascii=False, indent=4)
+
+
+
 class Pokemon(BaseModel):
     nombre : str | None = None
     tipo : List[str]| None= None
@@ -52,12 +61,13 @@ def leer_raiz():
 # Ejemplo de Query Parameter
 @app.get("/pokemons")
 def obtener_todos_los_pokemon(tipo: str = None, habilidad: str = None, limit: int = 5, offset : int = 0):
-
-
-    resultados = pokedex
+# ANTES: resultados = pokedex (Leia la variable golbal de la RAM)
+# AHORA: Leer directamente la base de datos REAL del disco duro
+    pokedex_real = cargar_pokedex()
+    resultados = pokedex_real
 
     if tipo:
-        tipo_existe = any(tipo.capitalize() in p["tipo"] for p in pokedex.values())
+        tipo_existe = any(tipo.capitalize() in p["tipo"] for p in pokedex_real.values())
         if not tipo_existe:
             raise HTTPException(
                 status_code=404,
@@ -66,7 +76,7 @@ def obtener_todos_los_pokemon(tipo: str = None, habilidad: str = None, limit: in
         resultados = {id: p for id, p in resultados.items() if tipo.capitalize() in p["tipo"]}
 
     if habilidad:
-        hab_existe = any(habilidad.lower() == p["habilidad"].lower() for p in pokedex.values())
+        hab_existe = any(habilidad.lower() == p["habilidad"].lower() for p in pokedex_real.values())
         if not hab_existe:
             raise HTTPException(
                 status_code=404,
@@ -95,7 +105,7 @@ def obtener_todos_los_pokemon(tipo: str = None, habilidad: str = None, limit: in
         "desplazamiento": offset,
         "resultados": resultados_paginados,
     }
-
+    
 
 @app.get("/pokemons/{pokemon_id}")
 def obtener_Pokemon_por_id(pokemon_id: int):
