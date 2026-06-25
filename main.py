@@ -46,6 +46,7 @@ def guardar_pokedex(pokedex_actualizada: dict):
 
 
 class Pokemon(BaseModel):
+    id: int
     nombre : str | None = None
     tipo : List[str]| None= None
     nivel : int| None= None
@@ -105,7 +106,7 @@ def obtener_todos_los_pokemon(tipo: str = None, habilidad: str = None, limit: in
         "desplazamiento": offset,
         "resultados": resultados_paginados,
     }
-    
+
 
 @app.get("/pokemons/{pokemon_id}")
 def obtener_Pokemon_por_id(pokemon_id: int):
@@ -115,18 +116,25 @@ def obtener_Pokemon_por_id(pokemon_id: int):
     return pokedex[pokemon_id]
 
 # Endpoint para registrar un nuevo pokemon
-@app.post("/pokemons/{pokemon_id}", status_code=201)
-def añadir_nuevo_pokemon(pokemon_id: int, nuevo_pokemon: Pokemon):
-    if pokemon_id in pokedex:
-        raise HTTPException(status_code= 400, detail=f"Ya existe un pokemon registrado con el ID#: {pokemon_id}, con nombre de {pokedex[pokemon_id]['nombre']}")
+@app.post("/pokemons", status_code=status.HTTP_201_CREATED)
+def añadir_nuevo_pokemon(nuevo_pokemon: Pokemon):
+    pokedex_local = cargar_pokedex()
+
+    nuevo_id = nuevo_pokemon.id
+
+    if nuevo_id in pokedex_local:
+        raise HTTPException(status_code= status.HTTP_400_BAD_REQUEST, detail=f"Ya existe un pokemon registrado con el ID#: {nuevo_id}, con nombre de {pokedex_local[nuevo_id]['nombre']}")
 
     # Añadir el pokemon al diccionario
-    pokedex[pokemon_id] = nuevo_pokemon.model_dump()
+    pokedex_local[nuevo_id] = nuevo_pokemon.model_dump()
+
+    #Guardamos los cambios en el disco duro (persistencia segura)
+    guardar_pokedex(pokedex_local)
 
     # MODIFICADO: Mensaje personalizado con nombre y retorno con movimientos, ataque y defensa incluidos
     return {
-        "mensaje": f"Pokémon {nuevo_pokemon.nombre} exitosamente registrado con el ID {pokemon_id}",
-        "datos": pokedex[pokemon_id]
+        "mensaje": f"Pokémon {nuevo_pokemon.nombre} exitosamente registrado con el ID {nuevo_id}",
+        "datos": pokedex_local[nuevo_id],
     }
 
 # Endpoint para actualizar por completo un pokemon de la pokedex
