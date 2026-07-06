@@ -1,15 +1,8 @@
 {
-    "0": {
-        "nombre": "MISIGNO",
-        "tipo": [
-            "string"
-        ],
-        "nivel": 0,
-        "habilidad": "???",
-        "movimientos": [
-            "???"
-        ],
-        "ataque": 0,
-        "defensa": 0
-    }
+    "1": {"nombre": "Bulbasaur", "tipo": ["Planta", "Veneno"], "nivel": 5, "habilidad": "Piel verde", "movimientos": ["Placaje", "Gruñido"], "ataque": 10, "defensa": 5},
+    "2": {"nombre": "Ivysaur", "tipo": ["Planta", "Veneno"], "nivel": 16, "habilidad": "Piel verde", "movimientos": ["Placaje", "Gruñido"], "ataque": 12, "defensa": 7},
+    "3": {"nombre": "Venusaur", "tipo": ["Planta", "Veneno"], "nivel": 32, "habilidad": "Piel verde", "movimientos": ["Placaje", "Látigo"], "ataque": 16, "defensa": 12},
+    "4": {"nombre": "Charmander", "tipo": ["Fuego"], "nivel": 5, "habilidad": "Piel roja", "movimientos": ["Arañazo", "Gruñido"], "ataque": 11, "defensa": 6},
+    "5": {"nombre": "Charmeleon", "tipo": ["Fuego"], "nivel": 16, "habilidad": "Piel roja", "movimientos": ["Lanzallamas", "Arañazo"], "ataque": 14, "defensa": 9},
+    "6": {"nombre": "Charizard", "tipo": ["Fuego", "Volador"], "nivel": 36, "habilidad": "Piel roja", "movimientos": ["Lanzallamas", "Vuelo"], "ataque": 18, "defensa": 13}
 }
